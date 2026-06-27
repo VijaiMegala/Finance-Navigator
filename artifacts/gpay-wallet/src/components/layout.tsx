@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { 
   Home, 
@@ -7,10 +7,13 @@ import {
   ReceiptText, 
   ActivitySquare, 
   Users,
-  Menu
+  Menu,
+  BotMessageSquare,
+  X
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { AgentPanel } from "@/components/agent-panel";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: Home, tool: "nav-dashboard" },
@@ -23,6 +26,7 @@ const navItems = [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const [agentOpen, setAgentOpen] = useState(false);
 
   const NavLinks = ({ onClick }: { onClick?: () => void }) => (
     <div className="flex flex-col gap-2">
@@ -79,19 +83,29 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <span className="text-xl font-bold tracking-tight">PayFlow</span>
             </div>
           </Link>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[280px] sm:w-[320px]">
-              <div className="py-6">
-                <h2 className="text-lg font-semibold mb-4 px-3">Menu</h2>
-                <NavLinks />
-              </div>
-            </SheetContent>
-          </Sheet>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setAgentOpen((o) => !o)}
+              aria-label="Toggle AI Assistant"
+            >
+              <BotMessageSquare className="h-5 w-5" />
+            </Button>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[280px] sm:w-[320px]">
+                <div className="py-6">
+                  <h2 className="text-lg font-semibold mb-4 px-3">Menu</h2>
+                  <NavLinks />
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </header>
 
         {/* Content Area */}
@@ -101,6 +115,42 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </main>
+
+      {/* Agent Panel — desktop: fixed right sidebar; mobile: overlay */}
+      <>
+        {/* Desktop toggle button */}
+        <button
+          onClick={() => setAgentOpen((o) => !o)}
+          aria-label="Toggle AI Assistant"
+          className={`hidden md:flex fixed right-0 top-1/2 -translate-y-1/2 z-40 items-center justify-center w-9 h-16 rounded-l-xl bg-primary text-primary-foreground shadow-lg transition-transform duration-300 hover:w-10 ${
+            agentOpen ? "-translate-x-[380px]" : ""
+          }`}
+          style={{ transitionProperty: "transform, width" }}
+        >
+          {agentOpen ? (
+            <X className="h-4 w-4" />
+          ) : (
+            <BotMessageSquare className="h-4 w-4" />
+          )}
+        </button>
+
+        {/* Agent iframe panel */}
+        <div
+          className={`fixed top-0 right-0 h-full w-[380px] z-30 bg-background border-l shadow-2xl transition-transform duration-300 ${
+            agentOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          {agentOpen && <AgentPanel />}
+        </div>
+
+        {/* Mobile backdrop */}
+        {agentOpen && (
+          <div
+            className="md:hidden fixed inset-0 z-20 bg-black/40"
+            onClick={() => setAgentOpen(false)}
+          />
+        )}
+      </>
     </div>
   );
 }

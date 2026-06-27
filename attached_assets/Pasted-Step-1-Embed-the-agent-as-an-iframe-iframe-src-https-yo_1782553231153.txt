@@ -1,0 +1,105 @@
+Step 1 — Embed the agent as an iframe:
+
+<iframe
+  src="https://your-replit-domain.replit.app/agent/"
+  id="webmcp-agent"
+  style="width: 380px; height: 100vh; border: none;"
+/>
+
+Step 2 — Copy this hook into your app (React):
+
+// useWebMCPBridge.ts
+import { useEffect, useRef, useCallback } from "react";
+export interface MCPTool {
+  name: string;
+  description: string;
+  handler: () => Promise<void> | void;
+}
+export function useWebMCPBridge(
+  iframeRef: React.RefObject<HTMLIFrameElement>,
+  tools: MCPTool[]
+) {
+  const toolsRef = useRef(tools);
+  toolsRef.current = tools;
+  const sendTools = useCallback(() => {
+    iframeRef.current?.contentWindow?.postMessage(
+      {
+        source: "webmcp-host",
+        type: "tools",
+        tools: toolsRef.current.map(({ name, description }) => ({ name, description })),
+      },
+      "*"
+    );
+  }, [iframeRef]);
+  useEffect(() => {
+    sendTools(); // re-send whenever tool list changes
+  }, [tools, sendTools]);
+  useEffect(() => {
+    const handler = async (event: MessageEvent) => {
+      if (event.data?.source !== "webmcp-agent") return;
+      if (event.data.type === "ready") {
+        sendTools(); // agent loaded or reloaded
+      }
+      if (event.data.type === "call-tool") {
+        const { callId, name } = event.data;
+        const tool = toolsRef.current.find((t) => t.name === name);
+        try {
+          if (tool) await tool.handler();
+          iframeRef.current?.contentWindow?.postMessage(
+            { source: "webmcp-host", type: "tool-result", callId, success: true },
+            "*"
+          );
+        } catch (err) {
+          iframeRef.current?.contentWindow?.postMessage(
+            { source: "webmcp-host", type: "tool-result", callId, success: false, error: String(err) },
+            "*"
+          );
+        }
+      }
+    };
+    window.addEventListener("message", handler);
+    return () => window.removeEventListener("message", handler);
+  }, [sendTools, iframeRef]);
+}
+
+Step 3 — Register tools on your page:
+
+import { useRef } from "react";
+import { useWebMCPBridge } from "./useWebMCPBridge";
+export default function MyApp() {
+  const agentRef = useRef<HTMLIFrameElement>(null);
+  useWebMCPBridge(agentRef, [
+    {
+      name: "highlight_signup",
+      description: "Highlights the signup button so the user can see it",
+      handler: () => {
+        document.getElementById("signup-btn")
+          ?.classList.add("ring-4", "ring-blue-500", "ring-offset-2");
+        setTimeout(() => {
+          document.getElementById("signup-btn")
+            ?.classList.remove("ring-4", "ring-blue-500", "ring-offset-2");
+        }, 3000);
+      },
+    },
+    {
+      name: "go_to_dashboard",
+      description: "Navigates to the dashboard",
+      handler: () => {
+        window.location.href = "/dashboard";
+      },
+    },
+  ]);
+  return (
+    <div style={{ display: "flex" }}>
+      <main style={{ flex: 1 }}>
+        {/* your existing app */}
+        <button id="signup-btn">Sign Up</button>
+      </main>
+      <iframe
+        ref={agentRef}
+        src="https://your-replit-domain.replit.app/agent/"
+        style={{ width: 380, height: "100vh", border: "none" }}
+      />
+    </div>
+  );
+}
