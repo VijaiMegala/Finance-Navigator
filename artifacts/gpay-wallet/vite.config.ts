@@ -58,6 +58,9 @@ export default defineConfig({
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
   },
+  optimizeDeps: {
+    include: ["zod-to-json-schema", "@mcp-b/react-webmcp", "@mcp-b/webmcp-polyfill"],
+  },
   server: {
     port,
     strictPort: true,

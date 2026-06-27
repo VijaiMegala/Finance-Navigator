@@ -37,7 +37,7 @@ export default function Activity() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="w-full">
+        <TabsList data-tool="activity-tabs" className="w-full">
           <TabsTrigger value="all" className="flex-1">All</TabsTrigger>
           <TabsTrigger value="transfer" className="flex-1">Transfers</TabsTrigger>
           <TabsTrigger value="bill" className="flex-1">Bills</TabsTrigger>
@@ -46,7 +46,7 @@ export default function Activity() {
       </Tabs>
 
       <Card>
-        <CardContent className="p-0">
+        <CardContent data-tool="activity-list" className="p-0">
           {isLoading
             ? Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-3 px-6 py-4 border-b last:border-0">

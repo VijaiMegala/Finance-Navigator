@@ -94,7 +94,7 @@ export default function Transfer() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
-        <Card>
+        <Card data-tool="transfer-from-account">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">From Account</CardTitle>
           </CardHeader>
@@ -114,7 +114,7 @@ export default function Transfer() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card data-tool="transfer-recipient">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Recipient</CardTitle>
           </CardHeader>
@@ -157,6 +157,7 @@ export default function Transfer() {
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">$</span>
                 <Input
                   id="amount"
+                  data-tool="transfer-amount"
                   type="number"
                   min="0.01"
                   step="0.01"
@@ -174,6 +175,7 @@ export default function Transfer() {
               <Label htmlFor="note" className="text-sm text-muted-foreground">Note (optional)</Label>
               <Input
                 id="note"
+                data-tool="transfer-note"
                 placeholder="What's it for?"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -185,6 +187,7 @@ export default function Transfer() {
 
         <Button
           type="submit"
+          data-tool="transfer-submit"
           className="w-full rounded-xl h-12 text-base font-semibold"
           disabled={!canSubmit || createTransaction.isPending}
         >

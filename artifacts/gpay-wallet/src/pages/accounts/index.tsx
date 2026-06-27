@@ -31,7 +31,7 @@ export default function Accounts() {
 
       {/* Total Balance */}
       {!isLoading && accounts && (
-        <Card className="bg-primary text-primary-foreground">
+        <Card data-tool="accounts-total-balance" className="bg-primary text-primary-foreground">
           <CardContent className="pt-6 pb-6">
             <p className="text-sm opacity-80 font-medium">Total Balance</p>
             <p className="text-4xl font-bold mt-1 tracking-tight">{formatCurrency(total)}</p>
@@ -40,7 +40,7 @@ export default function Accounts() {
         </Card>
       )}
 
-      <div className="space-y-3">
+      <div data-tool="accounts-list" className="space-y-3">
         {isLoading
           ? Array.from({ length: 3 }).map((_, i) => (
               <Card key={i}><CardContent className="pt-5 pb-5"><Skeleton className="h-14 w-full" /></CardContent></Card>

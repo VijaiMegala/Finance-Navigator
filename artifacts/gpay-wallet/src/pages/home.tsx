@@ -57,19 +57,19 @@ export default function Home() {
       {/* Quick Actions */}
       <div className="flex gap-3">
         <Link href="/transfer">
-          <Button className="flex items-center gap-2 rounded-xl">
+          <Button data-tool="dashboard-send" className="flex items-center gap-2 rounded-xl">
             <Send className="h-4 w-4" />
             Send Money
           </Button>
         </Link>
         <Link href="/bills">
-          <Button variant="outline" className="flex items-center gap-2 rounded-xl">
+          <Button data-tool="dashboard-bills" variant="outline" className="flex items-center gap-2 rounded-xl">
             <CreditCard className="h-4 w-4" />
             Pay Bills
           </Button>
         </Link>
         <Link href="/accounts">
-          <Button variant="outline" className="flex items-center gap-2 rounded-xl">
+          <Button data-tool="dashboard-accounts" variant="outline" className="flex items-center gap-2 rounded-xl">
             <Plus className="h-4 w-4" />
             Accounts
           </Button>
@@ -174,7 +174,7 @@ export default function Home() {
 
       {/* Pending Bills Alert */}
       {summary && summary.pendingBillsCount > 0 && (
-        <Card className="border-orange-200 bg-orange-50">
+        <Card data-tool="dashboard-pending-bills" className="border-orange-200 bg-orange-50">
           <CardContent className="pt-4 pb-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <AlertCircle className="h-5 w-5 text-orange-500 shrink-0" />

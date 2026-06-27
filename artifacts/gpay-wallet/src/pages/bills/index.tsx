@@ -66,7 +66,7 @@ export default function Bills() {
           <p className="text-muted-foreground text-sm mt-0.5">Track and pay your bills</p>
         </div>
         <Link href="/bills/new">
-          <Button className="rounded-xl flex items-center gap-2">
+          <Button data-tool="bills-add-btn" className="rounded-xl flex items-center gap-2">
             <Plus className="h-4 w-4" />
             Add Bill
           </Button>
@@ -74,7 +74,7 @@ export default function Bills() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="w-full">
+        <TabsList data-tool="bills-tabs" className="w-full">
           <TabsTrigger value="all" className="flex-1">All</TabsTrigger>
           <TabsTrigger value="pending" className="flex-1">Pending</TabsTrigger>
           <TabsTrigger value="overdue" className="flex-1">Overdue</TabsTrigger>
@@ -82,7 +82,7 @@ export default function Bills() {
         </TabsList>
       </Tabs>
 
-      <div className="space-y-3">
+      <div data-tool="bills-list" className="space-y-3">
         {isLoading
           ? Array.from({ length: 4 }).map((_, i) => (
               <Card key={i}><CardContent className="pt-5 pb-5"><Skeleton className="h-14 w-full" /></CardContent></Card>

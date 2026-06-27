@@ -13,12 +13,12 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 
 const navItems = [
-  { href: "/", label: "Dashboard", icon: Home },
-  { href: "/accounts", label: "Accounts", icon: Wallet },
-  { href: "/transfer", label: "Transfer", icon: SendHorizontal },
-  { href: "/bills", label: "Bills", icon: ReceiptText },
-  { href: "/activity", label: "Activity", icon: ActivitySquare },
-  { href: "/contacts", label: "Contacts", icon: Users },
+  { href: "/", label: "Dashboard", icon: Home, tool: "nav-dashboard" },
+  { href: "/accounts", label: "Accounts", icon: Wallet, tool: "nav-accounts" },
+  { href: "/transfer", label: "Transfer", icon: SendHorizontal, tool: "nav-transfer" },
+  { href: "/bills", label: "Bills", icon: ReceiptText, tool: "nav-bills" },
+  { href: "/activity", label: "Activity", icon: ActivitySquare, tool: "nav-activity" },
+  { href: "/contacts", label: "Contacts", icon: Users, tool: "nav-contacts" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -32,6 +32,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <Link key={item.href} href={item.href}>
             <div
               onClick={onClick}
+              data-tool={item.tool}
               className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
                 isActive 
                   ? "bg-primary/10 text-primary font-medium" 

@@ -79,29 +79,29 @@ export default function NewBill() {
           <CardContent className="pt-0 space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="name">Bill Name</Label>
-              <Input id="name" placeholder="e.g. Electric Bill" value={name} onChange={(e) => setName(e.target.value)} required />
+              <Input id="name" data-tool="new-bill-name" placeholder="e.g. Electric Bill" value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="provider">Provider (optional)</Label>
-              <Input id="provider" placeholder="e.g. Pacific Gas & Electric" value={provider} onChange={(e) => setProvider(e.target.value)} />
+              <Input id="provider" data-tool="new-bill-provider" placeholder="e.g. Pacific Gas & Electric" value={provider} onChange={(e) => setProvider(e.target.value)} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="amount">Amount</Label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
-                  <Input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} className="pl-7" required />
+                  <Input id="amount" data-tool="new-bill-amount" type="number" min="0.01" step="0.01" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} className="pl-7" required />
                 </div>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="dueDate">Due Date</Label>
-                <Input id="dueDate" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
+                <Input id="dueDate" data-tool="new-bill-due-date" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
               </div>
             </div>
             <div className="space-y-1.5">
               <Label>Category</Label>
               <Select value={category} onValueChange={setCategory} required>
-                <SelectTrigger>
+                <SelectTrigger data-tool="new-bill-category">
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -114,7 +114,7 @@ export default function NewBill() {
             <div className="space-y-1.5">
               <Label>Pay from account (optional)</Label>
               <Select value={accountId} onValueChange={setAccountId}>
-                <SelectTrigger>
+                <SelectTrigger data-tool="new-bill-account">
                   <SelectValue placeholder="Select account" />
                 </SelectTrigger>
                 <SelectContent>
@@ -127,7 +127,7 @@ export default function NewBill() {
           </CardContent>
         </Card>
 
-        <Button type="submit" className="w-full rounded-xl h-12 text-base font-semibold" disabled={!canSubmit || createBill.isPending}>
+        <Button type="submit" data-tool="new-bill-submit" className="w-full rounded-xl h-12 text-base font-semibold" disabled={!canSubmit || createBill.isPending}>
           {createBill.isPending ? "Adding..." : "Add Bill"}
         </Button>
       </form>

@@ -12,6 +12,7 @@ import Bills from "@/pages/bills/index";
 import NewBill from "@/pages/bills/new";
 import Activity from "@/pages/activity/index";
 import Contacts from "@/pages/contacts/index";
+import { WebMCPRegistry } from "@/tools/registry";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,6 +26,7 @@ const queryClient = new QueryClient({
 function Router() {
   return (
     <Layout>
+      <WebMCPRegistry />
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/accounts" component={Accounts} />

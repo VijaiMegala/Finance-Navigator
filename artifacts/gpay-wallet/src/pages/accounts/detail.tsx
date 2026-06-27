@@ -77,7 +77,7 @@ export default function AccountDetail() {
         </div>
       </div>
 
-      <Card style={{ background: `linear-gradient(135deg, ${account.color ?? "#4285F4"}, ${account.color ?? "#4285F4"}cc)` }}>
+      <Card data-tool="account-balance-card" style={{ background: `linear-gradient(135deg, ${account.color ?? "#4285F4"}, ${account.color ?? "#4285F4"}cc)` }}>
         <CardContent className="pt-8 pb-8 text-white">
           <p className="text-sm opacity-80 font-medium capitalize">{account.type} Account</p>
           <p className="text-4xl font-bold mt-2 tracking-tight">{formatCurrency(account.balance, account.currency)}</p>
@@ -92,7 +92,7 @@ export default function AccountDetail() {
         <CardHeader className="pb-0">
           <CardTitle className="text-base font-semibold">Transaction History</CardTitle>
         </CardHeader>
-        <CardContent className="p-0 mt-3">
+        <CardContent data-tool="account-transactions" className="p-0 mt-3">
           {txLoading
             ? Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-3 px-6 py-3">
