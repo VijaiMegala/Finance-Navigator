@@ -1,19 +1,18 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { 
-  Home, 
-  Wallet, 
-  SendHorizontal, 
-  ReceiptText, 
-  ActivitySquare, 
+import {
+  Home,
+  Wallet,
+  SendHorizontal,
+  ReceiptText,
+  ActivitySquare,
   Users,
   Menu,
   BotMessageSquare,
-  X
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { AgentPanel } from "@/components/agent-panel";
+import { FloatingAgent } from "@/components/floating-agent";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: Home, tool: "nav-dashboard" },
@@ -31,15 +30,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const NavLinks = ({ onClick }: { onClick?: () => void }) => (
     <div className="flex flex-col gap-2">
       {navItems.map((item) => {
-        const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+        const isActive =
+          location === item.href ||
+          (item.href !== "/" && location.startsWith(item.href));
         return (
           <Link key={item.href} href={item.href}>
             <div
               onClick={onClick}
               data-tool={item.tool}
               className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
-                isActive 
-                  ? "bg-primary/10 text-primary font-medium" 
+                isActive
+                  ? "bg-primary/10 text-primary font-medium"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
@@ -69,6 +70,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 p-4 overflow-y-auto">
           <NavLinks />
         </nav>
+        {/* Assistant toggle in sidebar footer */}
+        <div className="p-4 border-t">
+          <button
+            onClick={() => setAgentOpen((o) => !o)}
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <BotMessageSquare className="h-5 w-5" />
+            <span>AI Assistant</span>
+          </button>
+        </div>
       </aside>
 
       {/* Main Content */}
@@ -108,49 +119,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* Content Area */}
+        {/* Content Area — full width now, agent floats on top */}
         <div className="flex-1 overflow-auto p-4 md:p-8">
-          <div className="mx-auto max-w-5xl">
-            {children}
-          </div>
+          <div className="mx-auto max-w-5xl">{children}</div>
         </div>
       </main>
 
-      {/* Agent Panel — desktop: fixed right sidebar; mobile: overlay */}
-      <>
-        {/* Desktop toggle button */}
-        <button
-          onClick={() => setAgentOpen((o) => !o)}
-          aria-label="Toggle AI Assistant"
-          className={`hidden md:flex fixed right-0 top-1/2 -translate-y-1/2 z-40 items-center justify-center w-9 h-16 rounded-l-xl bg-primary text-primary-foreground shadow-lg transition-transform duration-300 hover:w-10 ${
-            agentOpen ? "-translate-x-[380px]" : ""
-          }`}
-          style={{ transitionProperty: "transform, width" }}
-        >
-          {agentOpen ? (
-            <X className="h-4 w-4" />
-          ) : (
-            <BotMessageSquare className="h-4 w-4" />
-          )}
-        </button>
-
-        {/* Agent iframe panel */}
-        <div
-          className={`fixed top-0 right-0 h-full w-[380px] z-30 bg-background border-l shadow-2xl transition-transform duration-300 ${
-            agentOpen ? "translate-x-0" : "translate-x-full"
-          }`}
-        >
-          {agentOpen && <AgentPanel />}
-        </div>
-
-        {/* Mobile backdrop */}
-        {agentOpen && (
-          <div
-            className="md:hidden fixed inset-0 z-20 bg-black/40"
-            onClick={() => setAgentOpen(false)}
-          />
-        )}
-      </>
+      {/* Floating agent window — renders above everything, doesn't affect layout */}
+      <FloatingAgent open={agentOpen} onClose={() => setAgentOpen(false)} />
     </div>
   );
 }
