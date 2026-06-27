@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Digital Wallet API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: accounts
+    description: Account operations
+  - name: transactions
+    description: Transaction operations
+  - name: contacts
+    description: Contact operations
+  - name: bills
+    description: Bill operations
+  - name: summary
+    description: Summary and analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,273 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List all accounts
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+
+  /accounts/{id}:
+    get:
+      operationId: getAccount
+      tags: [accounts]
+      summary: Get account by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+        "404":
+          description: Not found
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List all transactions
+      parameters:
+        - name: accountId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [transfer, bill, topup, payment]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create a transaction (transfer or payment)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Transaction created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          description: Bad request
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get transaction by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List all contacts
+      responses:
+        "200":
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Contact"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Add a contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactInput"
+      responses:
+        "201":
+          description: Contact created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /bills:
+    get:
+      operationId: listBills
+      tags: [bills]
+      summary: List all bills
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, paid, overdue]
+      responses:
+        "200":
+          description: List of bills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bill"
+    post:
+      operationId: createBill
+      tags: [bills]
+      summary: Create a bill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillInput"
+      responses:
+        "201":
+          description: Bill created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+
+  /bills/{id}:
+    get:
+      operationId: getBill
+      tags: [bills]
+      summary: Get bill by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bill
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+        "404":
+          description: Not found
+
+  /bills/{id}/pay:
+    post:
+      operationId: payBill
+      tags: [bills]
+      summary: Pay a bill
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bill paid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+        "404":
+          description: Not found
+        "400":
+          description: Already paid or insufficient funds
+
+  /summary/dashboard:
+    get:
+      operationId: getDashboardSummary
+      tags: [summary]
+      summary: Get dashboard summary (balance, spending, income)
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /summary/spending:
+    get:
+      operationId: getSpendingByCategory
+      tags: [summary]
+      summary: Get spending breakdown by category
+      responses:
+        "200":
+          description: Spending by category
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SpendingCategory"
+
+  /summary/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [summary]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +311,182 @@ components:
       required:
         - status
 
+    Account:
+      type: object
+      required: [id, name, type, balance, currency, accountNumber]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [checking, savings, wallet]
+        balance:
+          type: number
+        currency:
+          type: string
+        accountNumber:
+          type: string
+        color:
+          type: ["string", "null"]
+
+    Transaction:
+      type: object
+      required: [id, type, amount, currency, description, status, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [transfer, bill, topup, payment]
+        amount:
+          type: number
+        currency:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [completed, pending, failed]
+        fromAccountId:
+          type: ["integer", "null"]
+        toAccountId:
+          type: ["integer", "null"]
+        contactId:
+          type: ["integer", "null"]
+        billId:
+          type: ["integer", "null"]
+        category:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TransactionInput:
+      type: object
+      required: [type, amount, description]
+      properties:
+        type:
+          type: string
+          enum: [transfer, bill, topup, payment]
+        amount:
+          type: number
+        description:
+          type: string
+        fromAccountId:
+          type: ["integer", "null"]
+        toAccountId:
+          type: ["integer", "null"]
+        contactId:
+          type: ["integer", "null"]
+        billId:
+          type: ["integer", "null"]
+        category:
+          type: ["string", "null"]
+
+    Contact:
+      type: object
+      required: [id, name, email, initials]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        initials:
+          type: string
+        color:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+
+    ContactInput:
+      type: object
+      required: [name, email, initials]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        initials:
+          type: string
+        color:
+          type: ["string", "null"]
+
+    Bill:
+      type: object
+      required: [id, name, amount, currency, dueDate, status, category]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        dueDate:
+          type: string
+        status:
+          type: string
+          enum: [pending, paid, overdue]
+        category:
+          type: string
+        provider:
+          type: ["string", "null"]
+        accountId:
+          type: ["integer", "null"]
+        paidAt:
+          type: ["string", "null"]
+
+    BillInput:
+      type: object
+      required: [name, amount, dueDate, category]
+      properties:
+        name:
+          type: string
+        amount:
+          type: number
+        dueDate:
+          type: string
+        category:
+          type: string
+        provider:
+          type: ["string", "null"]
+        accountId:
+          type: ["integer", "null"]
+
+    DashboardSummary:
+      type: object
+      required: [totalBalance, monthlyIncome, monthlySpending, pendingBillsCount, pendingBillsTotal, recentTransactionCount]
+      properties:
+        totalBalance:
+          type: number
+        monthlyIncome:
+          type: number
+        monthlySpending:
+          type: number
+        pendingBillsCount:
+          type: integer
+        pendingBillsTotal:
+          type: number
+        recentTransactionCount:
+          type: integer
+
+    SpendingCategory:
+      type: object
+      required: [category, amount, percentage]
+      properties:
+        category:
+          type: string
+        amount:
+          type: number
+        percentage:
+          type: number
+        color:
+          type: ["string", "null"]
